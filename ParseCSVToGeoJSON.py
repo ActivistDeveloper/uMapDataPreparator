@@ -1,31 +1,19 @@
 import argparse
-import sys
+from Helper.AddressChooser import AddressChooser
 from Helper.InputData import InputData
 from Helper.FeaturePopulator import FeaturePopuplator
 from Objects.FeatureCollection import FeatureCollection
 
-def print_features(features):
-    for feature in features:
-        print(feature.toJSON())
-
 def populate(unpopulated_features):
+
+    address_chooser = AddressChooser()
     for unpopulated_feature in unpopulated_features:
         print ("Possible options for: " + str(unpopulated_feature.feature.toJSON()))
-        address_option_count = len(unpopulated_feature.possible_options)
-        for i in range(address_option_count):
-            print(str(i) + ": " + str(unpopulated_feature.possible_options[i]))
-        selected_address = None
-        while selected_address == None:
-            input_string = input("Which address is matching?")
-            matching_address_index = -1
-            try:
-                matching_address_index = int(input_string)
-                if(matching_address_index >= 0 and matching_address_index < address_option_count):
-                    selected_address = unpopulated_feature.possible_options[matching_address_index]
-                    unpopulated_feature.feature.populate(selected_address)
-            except:
-                print("Please enter an integer!")
-                
+        address_options = unpopulated_feature.possible_options
+        
+        selected_address = address_chooser.ask_for_address(address_options)
+
+        unpopulated_feature.feature.populate(selected_address)
 
 if __name__ == "__main__":
 
@@ -58,7 +46,7 @@ if __name__ == "__main__":
                 f.write(feature_collection.toJSON())
                 
     except FileNotFoundError:
-        print("Could not load file from location: " + input_file_path)
+        print("Could not load file from location: " + args.input_file_path)
     except:
         print("Ups, something went wrong!")
 
